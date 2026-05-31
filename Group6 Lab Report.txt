@@ -1,0 +1,1024 @@
+create database Group6_Accommodation;
+use Group6_Accommodation;
+
+create table Asset(
+	AssetIndex int NOT NULL AUTO_INCREMENT primary key,
+    AssetName varchar(30) Not Null,
+    AssetPrice varchar(20) not null
+);
+
+create table Course(
+	CourseNo varchar(20) NOT NULL PRIMARY KEY,
+    CourseName varchar(100) NOT NULL,
+    Department varchar(30),
+    Email Varchar(20) NOT NULL
+);
+
+create table Hall(
+	HallNo varchar(10) NOT NULL PRIMARY KEY,
+    Email varchar(20) NOT NULL,
+    PhoneNo int NOT NULL,
+    Location varchar(30) NOT NULL
+);
+
+create table Staff(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    FirstName varchar(20) NOT NULL , 
+    LastName varchar(20) NOT NULL, 
+    PhoneNo int NOT NULL, 
+    Email varchar(30) NOT NULL, 
+    DOB date NOT NULL,
+    Age int, check (Age>18),  
+    Street varchar(40) NOT NULL, 
+    City varchar(30) NOT NULL, 
+    Postcode int NOT NULL, 
+    EmployementDate date default(curdate()), 
+    WorkingExp_Years int , 
+    Salary int NOT NULL
+);
+
+
+CREATE TABLE Position (
+    StaffID varchar(20)	NOT NULL,
+    Position VARCHAR(20) NOT NULL,
+    FOREIGN KEY fk_Position_StaffID(StaffID) REFERENCES Staff(StaffID),
+    CHECK (Position IN ('Lecturer', 'CleaningStaff', 'Supervisor', 'Librarian', 'MaintenanceStaff','Hallmanager'))
+);
+
+create table Lecturer(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Qualification varchar(30) NOT NULL,
+    TeachingHours int
+);
+create table Supervisor(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Department varchar(30),
+    ProgramSkill varchar(20)
+);
+
+create table CleaningStaff(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Shift_time varchar(20) NUll,
+    Task varchar(30),
+    foreign key fk_CleaningStaff_StaffID(StaffID) references Staff(StaffID)
+);
+
+create table Hallmanager(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Shift_time varchar(20) NUll
+);
+create table MaintenanceStaff(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Specialty varchar(20) 
+);
+create table Librarian(
+	StaffID varchar(20) NOT NULL PRIMARY KEY, 
+    Section varchar(20)
+);
+
+ALTER TABLE Lecturer 
+add foreign key fk_Lecturer_StaffID(StaffID) references Staff(StaffID);
+ALTER TABLE Hallmanager
+add foreign key fk_Hallmanager_StaffID(StaffID) references Staff(StaffID);
+ALTER TABLE Librarian 
+add foreign key fk_Librarian_StaffID(StaffID) references Staff(StaffID);
+ALTER TABLE Supervisor
+add foreign key fk_Suoervisor_StaffID(StaffID) references Staff(StaffID);
+ALTER TABLE MaintenanceStaff
+add foreign key fk_MaintenanceStaff_StaffID(StaffID) references Staff(StaffID);
+
+create table EmergencyContact(
+	NextofKin_IC varchar(20) NOT NULL PRIMARY KEY, 
+	Relationship varchar(10) NOT NULL, 
+    FirstName varchar(20) NOT NULL , 
+    LastName varchar(20) NOT NULL, 
+    PhoneNo int NOT NULL, 
+    Email varchar(30) NOT NULL, 
+    Street varchar(40) NOT NULL, 
+    City varchar(20) NOT NULL, 
+    Postcode int NOT NULL
+);
+
+create table Affiliation(
+	StaffID varchar(20) NOT NULL,
+    CourseNo varchar(20) NOT NULL,
+    CoursePosition varchar(30),
+    foreign key fk_Affiliation_StaffID(StaffID) references Lecturer(StaffID),
+    foreign key fk_Affiliation_CourseNo(CourseNo) references Course(CourseNo)
+);
+
+create table Manage(
+	StaffID varchar(20) NOT NULL,
+    HallNo varchar(10) NOT NULL,
+    Work_startdate date,
+    Work_starttime time,
+    Work_enddate date,
+    Work_endtime time,
+    foreign key fk_Manage_StaffID(StaffID) references Staff(StaffID),
+    foreign key fk_Manage_HallNo(HallNo) references Hall(HallNo)
+);
+
+create table Room(
+	PlaceID varchar(20) NOT NULL PRIMARY KEY,
+    HallNo varchar(10) NOT NULL,
+    CheckinDate date,
+    foreign key fk_Room_HallNo(HallNo) references Hall(HallNo)
+);
+
+create table Lease(
+	RentNo varchar(20) NOT NULL PRIMARY KEY,
+    PlaceID varchar(20) NOT NULL,
+    Startdate date default(curdate()),  
+    EstimatedEndDate date, CHECK (EstimatedEndDate > Startdate),
+    RentalFee_mo int NOT NULL, 
+    Deposit int NOT NULL,
+    Enddate date, CHECK (Enddate > Startdate),
+    foreign key fk_Lease_PlaceID(PlaceID) references Room(PlaceID)
+);
+
+ create table Student(
+	StudentID varchar(20) NOT NULL PRIMARY KEY, 
+	FirstName varchar(20) NOT NULL , 
+    LastName varchar(20) NOT NULL, 
+    PhoneNo int NOT NULL, 
+    Email varchar(30) NOT NULL, 
+    DOB date NOT NULL,
+    Age int,  
+    Street varchar(40) NOT NULL, 
+    City varchar(20) NOT NULL,
+    Postcode int NOT NULL, 
+    NextofKin_IC varchar(20) NOT NULL, 
+	Category varchar(20) NOT NULL, 
+    CourseNo varchar(20) NOT NULL, 
+	IntakeDate date default(curdate()), 
+    Status varchar(20), 
+    RentNo varchar(20),
+	PlaceID varchar(20), 
+	Remarks varchar(50),
+    foreign key fk_Student_NextofKin_IC(NextofKin_IC) references EmergencyContact(NextofKin_IC),
+    foreign key fk_Student_CourseNo(CourseNo) references Course(CourseNo),
+    foreign key fk_Student_RentNo(RentNo) references Lease(RentNo),
+    foreign key fk_Student_PlaceID(PlaceID) references Room(PlaceID)
+);
+
+create table Maintenance(
+	ReceiptNo varchar(20) NOT NULL PRIMARY KEY, 
+    PlaceID varchar(20) NOT NULL,
+    Category varchar(20) NOT NULL, 
+    AssetIndex int NOT NULL,
+    DamageDate date default(curdate()), 
+    ServiceDate date, 
+    Status varchar(20) NOT NULL, 
+    Fee decimal(10,2), 
+	StaffID varchar(20),
+    foreign key fk_Maintenance_AssetIndex(AssetIndex) references Asset(AssetIndex),
+    foreign key fk_Maintenance_PlaceID(PlaceID) references Room(PlaceID),
+    foreign key fk_maintenance_StaffID(StaffID) references maintenancestaff(StaffID)
+);
+
+create table FeeManagement(
+	InvoiceNo varchar(20) NOT NULL PRIMARY KEY, 
+    RentNo varchar(20) NOT NULL,
+	StudentID varchar(20) NOT NULL,
+    Paiddate DATE , 
+	Utility decimal(10,2),
+    AdditionalService decimal(10,2),
+    ReceiptNo varchar(20),
+    PaymentMethod varchar(20) NOT NULL, 
+    TotalPayment decimal(10,2) , 
+    foreign key fk_FeeManagement_StudentID(StudentID) references Student(StudentID),
+    foreign key fk_FeeManagement_RentNo(RentNo) references Lease(RentNo),
+    foreign key fk_FeeManagement_ReceiptNo(ReceiptNo) references Maintenance(ReceiptNo)
+);
+
+
+
+
+insert into Asset
+(AssetName,AssetPrice)
+values
+('Single bed with locker', 150), 
+('Mattress',80),
+('Locker', 100), 
+('Bedroom light' , 30), 
+('Bedroom window' , 40), 
+('Air conditioner', 800),
+('Air conditioner outer unit', 300),
+('Air conditioner remote',10 ),  
+('Desk', 500),
+('Socket',6),
+('Water Tap',10),
+('Bathroom light' , 30), 
+('Bathroom door', 30),
+('Bathroom window', 20),
+('Water Heater',300),
+('Shoe Rack',100),
+('Sink',300),
+('Toilet seat cover',15),
+('Toilet Bowl',200),
+('Chair',20);
+
+
+insert into Course
+(CourseNo, CourseName, Department, Email)
+values
+('AIT','Bachelor of Engineering in Artificial Intelligence (Honours)','Information Technology','AIT101@xmu.my'), 
+('SWE', 'Bachelor of Engineering in Software Engineering (Honours)', 'Information Technology', 'SWE102@xmu.edu.my'),
+('DMT', 'Bachelor of Engineering in Digital Media Technology (Honours)', 'Information Technology', 'DMT103@xmu.edu.my'),
+('CST', 'Bachelor of Engineering in Computer Science and Technology (Honours)', 'Information Technology', 'CST104@xmu.edu.my'),
+('CYS', 'Bachelor of Engineering in Cyber Security (Honours)', 'Information Technology', 'CYS105@xmu.edu.my'),
+('DSC', 'Bachelor of Engineering in Data Science (Honours)', 'Information Technology', 'DSC106@xmu.edu.my'),
+('EGE', 'Bachelor of Engineering in New Energy Science and Engineering (Honours)', 'Science', 'EGE107@xmu.edu.my'),
+('CME', 'Bachelor of Chemical Engineering (Honours)', 'Science', 'CME108@xmu.edu.my'),
+('EEE', 'Bachelor of Engineering in Electrical and Electronics Engineering (Honours)', 'Science', 'EEE109@xmu.edu.my'),
+('MAT', 'Bachelor of Science in Mathematics and Applied Mathematics (Honours)', 'Science', 'MAT110@xmu.edu.my'), 
+('PHY', 'Bachelor of Science in Physics (Honours)', 'Science', 'PHY111@xmu.edu.my'),   
+('MBT', 'Bachelor of Science in Marine Biotechnology (Honours)', 'Science', 'MBT112@xmu.edu.my'),
+('MEC', 'Bachelor of Science in Marine Environmental Chemistry (Honours)', 'Science', 'MEC113@xmu.edu.my'),
+('TCM', 'Bachelor of Medicine in Traditional Chinese Medicine (Honours)', 'Medicine', 'TCM114@xmu.edu.my'),
+('CHS', 'Bachelor of Arts in Chinese Studies (Honours)', 'Arts &Social Sciences', 'CHS115@xmu.edu.my'),
+('ENG', 'Bachelor of Arts (Honours) in English Language and Literature', 'Arts &Social Sciences', 'ENG116@xmu.edu.my'),
+('IBU', 'Bachelor of Management in International Business (Honours)', 'Arts &Social Sciences', 'IBU117@xmu.edu.my'),
+('ACC', 'Bachelor of Management in Accounting (Honours)', 'Arts &Social Sciences', 'ACC118@xmu.edu.my'),
+('FIN', 'Bachelor of Economics in Finance (Honours)', 'Arts &Social Sciences', 'FIN119@xmu.edu.my'),
+('ECM', 'Bachelor of Management in E-Commerce (Honours)', 'Arts &Social Sciences', 'ECM120@xmu.edu.my'),
+('ADT', 'Bachelor of Arts in Advertising (Honours)', 'Arts &Social Sciences', 'ADT121@xmu.edu.my'),
+('COM', 'Bachelor of Arts in Communication (Honours)', 'Arts &Social Sciences', 'COM122@xmu.edu.my');
+
+insert into Hall
+VALUES 
+('D1', 'halld1@xmu.edu.my', 0312345111, 'No1, Jalan Sunsuria'),
+('D2', 'halld2@xmu.edu.my', 0312345222, 'No2, Jalan Sunsuria'),
+('D3', 'halld3@xmu.edu.my', 0312345333, 'No3, Jalan Sunsuria'),
+('D4', 'halld4@xmu.edu.my', 0312345444, 'No4, Jalan Sunsuria'),
+('D5', 'halld5@xmu.edu.my', 0312345555, 'No5, Jalan Sunsuria');
+
+
+
+INSERT INTO Room (PlaceID, HallNo)
+VALUES
+    -- D1 Hall
+    ('D1A001', 'D1'), ('D1A002', 'D1'), ('D1A003', 'D1'), ('D1A004', 'D1'), ('D1A005', 'D1'),
+    ('D1B001', 'D1'), ('D1B002', 'D1'), ('D1B003', 'D1'), ('D1B004', 'D1'), ('D1B005', 'D1'),
+
+    
+    -- D2 Hall
+    ('D2A001', 'D2'), ('D2A002', 'D2'), ('D2A003', 'D2'), ('D2A004', 'D2'), ('D2A005', 'D2'),
+    ('D2B001', 'D2'), ('D2B002', 'D2'), ('D2B003', 'D2'), ('D2B004', 'D2'), ('D2B005', 'D2'),
+    
+    -- D3 Hall
+    ('D3A001', 'D3'), ('D3A002', 'D3'), ('D3A003', 'D3'), ('D3A004', 'D3'), ('D3A005', 'D3'),
+    ('D3B001', 'D3'), ('D3B002', 'D3'), ('D3B003', 'D3'), ('D3B004', 'D3'), ('D3B005', 'D3'),
+    
+    -- D4 Hall
+    ('D4A001', 'D4'), ('D4A002', 'D4'), ('D4A003', 'D4'), ('D4A004', 'D4'), ('D4A005', 'D4'),
+    ('D4B001', 'D4'), ('D4B002', 'D4'), ('D4B003', 'D4'), ('D4B004', 'D4'), ('D4B005', 'D4'),
+    
+    -- D5 Hall
+    ('D5A001', 'D5'), ('D5A002', 'D5'), ('D5A003', 'D5'), ('D5A004', 'D5'), ('D5A005', 'D5'),
+    ('D5B001', 'D5'), ('D5B002', 'D5'), ('D5B003', 'D5'), ('D5B004', 'D5'), ('D5B005', 'D5');
+
+-- Create trigger to calculate age and working experience
+create trigger before_insert_DOB
+Before insert on staff
+for each row
+set New.Age=((DATE_FORMAT(FROM_DAYS(DATEDIFF(NOW(),New.DOB )),'%Y')+0));
+
+create trigger before_insert_employdate
+Before insert on staff
+for each row
+set NEW.WorkingExp_Years=(DATE_FORMAT(FROM_DAYS(DATEDIFF(NOW(),NEW.EmployementDate)),'%Y')+0);
+
+insert into Staff
+(StaffID,FirstName,LastName,PhoneNo,Email,DOB,Street,City,Postcode,EmployementDate,Salary)
+values
+('S0001','Devansh',	'Sharma',0183324455,'SharmaDevansh@gamil.com','1977-12-17','19Jalan SL 3 Taman Salak Lestari','Sepang',43900,'2021-08-06',4500),
+('S0002','Esra',	'Soylu',0189913344,	'SoyluEsra@gmail.com',	'1975-3-10','39,Jalan Rotan Semut 18/28','Shah Alam',40200,'2021-08-05',5000),
+('S0003','Mohdsanadzakirizvi','Sanad',0156782233,'Mohdsanadzakirizvi@gmail.com','1980-1-5',	'4E,01-06,Lorong Semarak Api 1','Penang',11500,'2020-08-06',6000),
+('S0004','John','Gorman',0103392299, 'Gormanjohn@gmail.com',	'1989-6-28','21,Jalan Kg Acheh, Kampung Pulau Pandan','Kuala Pilah',72000,'2018-08-26',8000),
+('S0005','Daniel',	'García',	0112236677,		'Garciadaniel@gmail.com','1988-4-22',	'135, Lorong Duyung 2/3, Taman Duyung','Seremban',70200,'2017-12-06',7600),
+('S0006', 'Lee', 'Xiao Ming', 0187830081,'xiaoming@xmu.edu.my', 	'1999-08-01', '1st Street','Sepang', 43900,'2021-02-06', 5000),
+('S0007', 'Lee', 'Xiao Bai', 0182890901, 'xiaobai@xmu.edu.my', 	'1998-09-01', '2nd Street', 'Sepang', 43900,'2022-01-12', 4000),
+('S0008', 'Lee', 'Xiao Huang', 0187990561, 'xiaohuang@xmu.edu.my', '1997-08-30', '3rd Street', 'Sepang', 43900,'2022-08-19', 4000),
+('S0009', 'Lee', 'Xiao Tie', 0187795201, 'xiaotie@xmu.edu.my',		'1996-08-09', '4th Street', 'Johor', 81100,'2020-05-06', 6500),
+('S0010', 'Lee', 'Yong Beng', 0132345645, 'yongbeng@gmail.com', '1995-05-14', '23, Persiaran Wangsa Baiduri 1', 'Subang Jaya', 57000,'2022-01-06', 3000),
+('S0011', 'Tan', 'Wei Ming', 0123456789, 'weiming@gmail.com', '1990-01-10', 'Bukit Bintang', 'Kuala Lumpur', 50200,'2021-08-17',4500),
+('S0012', 'Lim', 'Kai Xin', 0119876543, 'kaixin@gmail.com', '1985-03-22', 'Kepong', 'Kuala Lumpur', 52100,'2021-10-22', 3200),
+('S0013', 'Chong', 'Xiao Mei', 0162345678, 'xiaomei@gmail.com', '1998-08-09', 'Persiaran Kewajipan, Usj 15', 'Subang Jaya', 47500,'2022-09-05', 2800),
+('S0014', 'Ng', 'Chun Hong', 0171234567, 'chunhong@gmail.com', '1987-11-05', '19, Jalan Nilam 1/2', 'Subang Jaya', 47800, '2020-08-16',5000),
+('S0015', 'Wong', 'Siew Ling', 0187654321, 'siewling@gmail.com', '1992-06-17', 'Jalan USJ 6/2b, Usj 6', 'Subang Jaya', 47100,'2022-06-19', 4500),
+('S0016', 'Goh', 'Li Hui', 0198765432, 'lihui@gmail.com', '1989-04-25', 'Cheras', 'Kuala Lumpur', 56000, '2020-08-06', 3800),
+('S0017', 'Teh', 'Jia Hao', 0105432109, 'jiahao@gmail.com', '1993-07-30', 'Setapak', 'Kuala Lumpur', 53300,'2022-01-06', 2900),
+('S0018', 'Lai', 'Xiao Hui', 0125678901, 'xiaohui@gmail.com', '1996-12-15', 'Jalan USJ 6/1, Usj 6', 'Subang Jaya', 68000, '2020-08-18',3300),
+('S0019', 'Chan', 'Ming Wei', 0136789012, 'mingwei@gmail.com', '1988-02-19', 'Jalan Petani 19/1', 'Shah Alam', 40000,'2021-7-22', 4800),
+('S0020', 'Yap', 'Wei Hong', 0147890123, 'weihong@gmail.com', '1997-09-23', 'G-3A, Westpoint Bandar Utama', 'Petaling Jaya', 47400,'2022-04-06', 3700),
+('S0021', 'Aisyah', 'Binti Ahmad', 0123400789, 'bintiahmad@xmu.edu.my', '1980-05-10', '125 Jalan Merdeka', 'Kuala Lumpur', 50400,'2020-06-06', 5400),
+('S0022', 'John', 'Smith', 0112233445, 'smithjohn@xmu.edu.my', '1975-02-28', '406 Jalan Bukit', 'Penang', 10400,'2020-01-06', 5800),
+('S0023', 'Siti', 'Binti Ali', 0198765432, 'alisiti@xmu.edu.my', '1985-11-15', '759 Jalan Mawar', 'Johor Bahru', 80000,'2021-01-17', 5200),
+('S0024', 'Raj', 'a/l Kumar', 0187654321, 'kumarraj@xmu.edu.my', '1990-01-01', '328 Jalan Tun Razak', 'Kuala Lumpur', 50400,'2020-10-22', 5300),
+('S0025', 'Lim', 'Wei Sheng', 0176543210, 'weishenglim@xmu.edu.my', '1982-07-20', '654 Jalan Sejahtera', 'Melaka', 75000, '2022-02-06',3500),
+('S0026', 'Lee', 'hao rui', 0147890523, 'shoulisa@gmail.com', '1997-09-23', 'G-3A, Westpoint Bandar Utama', 'Petaling Jaya', 47400,'2022-04-06', 3700),
+('S0027', 'Wong', 'bing hao', 0129400789, 'kailaijian@xmu.edu.my', '1980-05-10', '125 Jalan Merdeka', 'Kuala Lumpur', 50400,'2021-06-06', 3400),
+('S0028', 'hang', 'ming xue', 0112227445, 'meilisa@xmu.edu.my', '1975-02-28', '406 Jalan Bukit', 'Penang', 10400,'2021-02-06', 2800),
+('S0029', 'Liew', 'wen kai', 0147765432, 'changduan@xmu.edu.my', '1985-11-15', '759 Jalan Mawar', 'Johor Bahru', 80000,'2021-09-17', 3200),
+('S0030', 'Teo', 'jian ya', 0187654451, 'daxiaobuyi@xmu.edu.my', '1990-01-01', '328 Jalan Tun Razak', 'Kuala Lumpur', 50400,'2021-10-22', 3300),
+('S0031', 'Lim', 'jun kit', 0176545210, 'gaoaipang@xmu.edu.my', '1982-07-20', '654 Jalan Sejahtera', 'Melaka', 75000, '2022-02-06',3500);
+
+
+insert into position
+(StaffID, Position)
+values
+('S0001', 'Librarian'),
+('S0002', 'Lecturer'),
+('S0003', 'Hallmanager'),
+('S0004', 'Supervisor'),
+('S0004', 'Lecturer'),
+('S0005', 'Supervisor'),
+('S0005', 'Hallmanager'),
+('S0006', 'Librarian'),
+('S0007', 'CleaningStaff'),
+('S0008', 'MaintenanceStaff'),
+('S0009', 'MaintenanceStaff'),
+('S0009', 'CleaningStaff'),
+('S0010', 'Lecturer'),
+('S0011', 'MaintenanceStaff'),
+('S0012', 'CleaningStaff'),
+('S0013', 'CleaningStaff'),
+('S0014', 'Lecturer'),
+('S0015', 'Lecturer'),
+('S0016', 'Librarian'),
+('S0017', 'CleaningStaff'),
+('S0018', 'Librarian'),
+('S0019', 'Hallmanager'),
+('S0020', 'Librarian'),
+('S0021', 'Hallmanager'),
+('S0022', 'Supervisor'),
+('S0023', 'Hallmanager'),
+('S0024', 'Lecturer'),
+('S0025', 'MaintenanceStaff'),
+('S0026','CleaningStaff'),
+('S0027','CleaningStaff'),
+('S0028','CleaningStaff'),
+('S0029','CleaningStaff'),
+('S0030','CleaningStaff'),
+('S0031','CleaningStaff');
+
+
+insert into EmergencyContact
+(NextofKin_IC, Relationship, FirstName, LastName, PhoneNo, Email, Street, City, Postcode)
+values
+('880801-13-0001', 'Father', 'Bong', 'Jing Xuan',312345111, 'jingxuan@gmail.com', '1st Street', 'Sepang', 43900),
+('860801-13-0002', 'Father', 'Bong', 'Yin Xuan',312345222, 'yinxuan@gmail.com', '2nd Street', 'Sepang', 43900),
+('720801-13-0003', 'Mother', 'Bong', 'Kuek Xuan',312345333, 'kuekxuan@gmail.com', '3rd Street', 'Sepang', 43900),
+('900801-13-0004', 'Mother', 'Bong', 'Kiong Xuan',312345444, 'kiongxuan@gmail.com', '4th Street', 'Johor Jaya', 81100),
+('850425-01-0111', 'Mother', 'Lee','Hui Fang',123456789, 'huifang@gmail.com', '11 GF, Jalan Radin Anum 2', 'Sri Petaling', 57000),
+('800503-02-3422', 'Mother', 'Liew','Ying En',119876543, 'yingen@gmail.com', 'Bukit Bintang', 'Kuala Lumpur', 50200),
+('900831-03-4542', 'Sister', 'Lee', 'Wei Wen',162345678, 'weiwen@gmail.com', 'Kepong', 'Kuala Lumpur', 52100),
+('850902-04-1015', 'Brother', 'Cai','Wei Hao',171234567, 'weihao@gmail.com', '23, Persiaran Wangsa Baiduri 1', 'Subang Jaya', 47500),
+('770106-05-0223', 'Father',  'Lee','Hao Rui',187654321, 'haorui@gmail.com', 'Taman Desa Kiambang', 'Selangor', 47800),
+('780601-06-3332', 'Mother', 'Wong', 'Yin En',198765432, 'yinen@gmail.com', 'lot 4217, Jalan Rizab Zazuli', 'Selangor', 45800),
+('730220-07-2667', 'Father', 'Goh','Hin Hao',105432109, 'hinhao@gmail.com', 'Cheras', 'Kuala Lumpur', 56000),
+('850315-08-6777', 'Brother',  'Lee','Xiao Kin',125678901, 'xiaokin@gmail.com', 'Setapak', 'Kuala Lumpur', 53300),
+('780520-09-1336', 'Mother', 'Lai','Fang Qi',146789012, 'fangqi@gmail.com', '28-1, Jln Nilai Perdana 7', 'Nilai', 71800),
+('750710-10-2351', 'Father', 'Lee','Guo Xi',147890123, 'guoxi@gmail.com', 'Jalan Petani 19/1', 'Shah Alam', 40000),
+('750821-10-5623', 'Father', 'Boh', 'Kan Ji',123456789, 'ahmad.ibrahim@gmail.com', '123 Jalan Besar', 'Kuantan', 25000),
+('660304-02-1234', 'Mother', 'Tan', 'Lee Choo',169876543, 'tan.leechoo@yahoo.com', '456 Jalan Bukit', 'George Town', 10300),
+('810515-08-7852', 'Father', 'Tan', 'Mei Mei',198765432, 'raj.subramaniam@hotmail.com', '789 Jalan Ipoh', 'Ipoh', 30000),
+('921130-05-4821', 'Aunt', 'Chen', 'Mei Ling',136543210, 'lim.meiling@rocketmail.com', '321 Jalan SS2', 'Petaling Jaya', 47300),
+('880515-08-0552', 'Father', 'Zhang', 'xiao hai',198765432, 'raj.subramaniam@hotmail.com', '789 Jalan Ipoh', 'Ipoh', 30000),
+('961130-05-4721', 'Mother', 'Lim', 'Mei Ling',136543210, 'lim.meiling@rocketmail.com', '321 Jalan SS2', 'Petaling Jaya', 47300);
+
+-- Create trigger to update the room based on data in lease
+create trigger after_insert_startdate
+after insert on lease
+for each row 
+update room
+set CheckinDate=New.startdate
+where New.PlaceID=PlaceID;
+
+create trigger after_update_enddate
+after update on lease
+for each row 
+update room
+set CheckinDate=Null
+where New.PlaceID=PlaceID and New.enddate is not NULL;
+
+insert into Lease
+(RentNo, PlaceID, Startdate,EstimatedEndDate, RentalFee_mo, Deposit)
+values
+('R001', 'D1A001', '2023-10-01', '2025-06-15',300, 300),
+('R002', 'D1A002', '2021-04-02', '2024-09-12',300, 300),
+('R003', 'D1A003', '2023-05-03', '2025-12-25',300, 300),
+('R004', 'D1A004', '2023-10-04', '2026-11-08',300, 300),
+('R005', 'D2A001', '2022-09-01', '2025-04-29',300, 300),
+('R006', 'D2B001', '2023-10-01', '2025-12-05',300, 300),
+('R007', 'D3B002', '2023-09-11', '2026-01-14',300, 300),
+('R008', 'D3B003', '2024-02-19', '2026-10-22',300, 300),
+('R009', 'D3A001', '2023-10-20', '2026-05-18',300, 300),
+('R010', 'D4A002', '2023-03-22', '2026-05-09',300, 300),
+('R011', 'D1B004', '2022-04-11', '2024-12-05',300, 300),
+('R012', 'D1B002', '2021-10-01', '2024-09-11',300, 300),
+('R013', 'D5A001', '2021-04-02', '2024-10-21',300, 300),
+('R014', 'D5A004', '2023-05-03', '2026-02-17',300, 300),
+('R015', 'D5B005', '2023-10-04', '2024-12-07',300, 300),
+('R016', 'D5A003', '2021-04-15', '2025-11-30',300, 300),
+('R017', 'D4B004', '2023-05-03', '2025-01-22',300, 300),
+('R018', 'D1B003', '2022-04-04', '2025-07-19',300, 300),
+('R022', 'D4B004', '2023-05-03', '2025-01-22',300, 300),
+('R023', 'D1B003', '2022-04-04', '2025-07-19',300, 300);
+
+-- test trigger
+update lease
+set enddate='2024-07-01'
+where RentNo like 'R010';
+
+-- Create the trigger to calculate age
+create trigger before_insert_studentDOB
+Before insert on student
+for each row
+set New.Age=((DATE_FORMAT(FROM_DAYS(DATEDIFF(NOW(),New.DOB )),'%Y')+0));
+
+INSERT INTO Student
+(StudentID, FirstName, LastName, PhoneNo, Email, DOB, Street, City, Postcode, NextofKin_IC, Category, CourseNo, IntakeDate, Status, RentNo, PlaceID)
+VALUES
+('DMT2209071', 'Ali', 'bin Ahmad',143256781, 'zhendeyao@xmu.edu.my', '2003-08-31', '123 Jalan Besar', 'Kuantan',25000,'720801-13-0003', 'Undergraduate', 'DMT', '2022-09-01', 'Yes', 'R005', 'D2A001'),
+('AIT2309210', 'Chong', 'Shu Jin',174382910, 'fenglela@xmu.edu.my', '2004-01-16', '456 Jalan Bukit', 'George Town',10300,'900801-13-0004', 'Undergraduate', 'AIT', '2023-09-01', 'Yes', 'R006', 'D2B001'),
+('SWE2304032', 'Goh', 'xie tian',187654321, 'woyaozibi@xmu.edu.my', '2002-04-01', '789 Jalan Ipoh', 'Ipoh',30000,'730220-07-2667', 'Undergraduate', 'SWE', '2023-04-11', 'Yes', 'R007', 'D3B002'),
+('DSC2309001', 'Bong', 'Xuan Jing',187880001, 'taikepale@xmu.edu.my', '2004-08-01', '1st Street', 'Sepang',81100,'850425-01-0111', 'Undergraduate', 'DSC', '2023-10-01', 'Yes', 'R001', 'D1A001' ),
+('DSC2104002', 'Bong', 'Xuan Yin',187880002, 'youmeiyouren@xmu.edu.my', '2003-08-01', '2nd Street', 'Sepang',81100,'800503-02-3422', 'Undergraduate', 'DSC', '2021-04-02', 'Yes', 'R002', 'D1A002'),
+('DSC2304003', 'Bong', 'Xuan Kuek',187880003, 'nenglaijiuwo@xmu.edu.my', '2002-08-01', '3rd Street', 'Shah Alam',81100,'880801-13-0001', 'Undergraduate', 'DSC', '2023-05-03', 'Yes', 'R003', 'D1A003'),
+('DSC2309004', 'Bong', 'Xuan Kiong',187880004, 'bongkao@xmu.edu.my', '2001-08-01', '4th Street', 'Johor Jaya',81100,'860801-13-0002', 'Undergraduate', 'DSC', '2023-10-04', 'Yes', 'R004', 'D1A004'),
+('EGE2402001', 'Lee', 'Zhao Xun',132345645, 'zhaoxun@gmail.com', '1999-04-12'," '7, Jalan Melati 27'", 'Jenjarom',57000,'850315-08-6777', 'Postgraduate', 'EGE', '2024-02-01', 'Yes', 'R008', 'D3B003'),
+('SWE2309002', 'Liew', 'Jia Ming',123456789, 'weiming@gmail.com', '1995-07-25', 'Bukit Bintang', 'Kuala Lumpur',50200,'780601-06-3332', 'Postgraduate', 'SWE', '2023-09-01', 'Yes', 'R009', 'D3A001'),
+('DSC2204012', 'Hoo', 'Jin Xi',119876543, 'jinxi@gmail.com', '2000-11-15', 'Kepong', 'Kuala Lumpur',52100,'780520-09-1336', 'Undergraduate', 'DSC', '2022-04-11', 'Yes', 'R011', 'D1B004'),
+('TCM2109107', 'Lee', 'Hua Li',162345678, 'huali@gmail.com', '2001-05-25'," '1902, Jalan Aman'", 'Banting',47500,'750710-10-2351', 'Undergraduate', 'TCM', '2021-10-01', 'Yes', 'R012', 'D1B002'),
+('PHY2104021', 'Boh', 'Li Rui',171234567, 'lirui@gmail.com', '2001-09-30'," 'Blk 2G/16, Jalan BBN 6/2'", 'Nilai',47800,'750821-10-5623', 'Undergraduate', 'PHY', '2021-04-02', 'Yes', 'R013', 'D5A001'),
+('FIN2304012', 'Wong', 'Tong Xi',187654321, 'tongxi@gmail.com', '2004-03-15'," 'PT 9331, Jalan TS 2/1'", 'Nilai',47100,'810515-08-7852', 'Undergraduate', 'FIN', '2023-05-03', 'Yes', 'R014', 'D5A004'),
+('AIT2309098', 'Goh', 'Yan Yi',198765432, 'yanyi@gmail.com', '1999-02-20', 'Cheras', 'Kuala Lumpur',56000,'660304-02-1234', 'Undergraduate', 'AIT', '2023-10-04', 'Yes', 'R015', 'D5B005'),
+('SWE2104022', 'Teh', 'Ling Fong',105432109, 'lingfong@gmail.com', '2000-05-18', 'Setapak', 'Kuala Lumpur',53300,'921130-05-4821', 'Undergraduate', 'SWE', '2021-04-15', 'Yes', 'R016', 'D5A003'),
+('DSC2304025', 'Lai', 'Hui En',125678901, 'huien@gmail.com', '2002-07-07', 'Jln Perdana College Heights 3', 'Mantin',71700,'961130-05-4721', 'Undergraduate', 'DSC', '2023-05-03', 'Yes', 'R017', 'D4B004'),
+('TCM2202126', 'Lee', 'Hong Wei',136789012, 'hongwei@gmail.com', '2002-06-25'," 1, Jalan Kaloi 1a, Taman Desa Karoi", 'Batang Kali',43300,'900831-03-4542', 'Undergraduate', 'TCM', '2022-04-04', 'Yes', 'R018', 'D1B003'),
+('MAT2304025', 'Zheng', 'Yan En',122278901, 'yaneng@gmail.com', '2002-02-07', 'Jln AngPao College Heights 3', 'Mantin',71700,'961130-05-4721', 'Undergraduate', 'MAT', '2023-05-03', 'Yes', 'R022', 'D3A003'),
+('MAT2202126', 'Fang', 'Kai xiang',136777712, 'kaixiang@gmail.com', '2002-01-25'," 23, Jalan Kaloi 1a, Taman Desa Karoi", 'Batang Kali',43300,'900831-03-4542', 'Undergraduate', 'MAT', '2022-04-04', 'Yes', 'R023', 'D3A002');
+
+
+INSERT INTO Student
+(StudentID, FirstName, LastName, PhoneNo, Email, DOB, Street, City, Postcode, NextofKin_IC, Category, CourseNo, IntakeDate, Status)
+VALUES
+('CYS2202018', 'Cai', 'Xu Kun',195547832, 'gaodingle@xmu.edu.my', '2002-02-04','321 Jalan SS2', 'Petaling Jaya',47300,'850902-04-1015', 'Undergraduate', 'CYS', '2022-02-01', 'No'),
+('DSC2202010', 'Cai', 'kai Ming',12125012, 'gaodingle@xmu.edu.my', '2002-07-04','31 Jalan SS2', 'Petaling Jaya',47300,'850902-04-1015', 'Undergraduate', 'DSC', '2022-02-02', 'No'),
+('AIT2409028', 'Lee', 'Xuan Ling',195547832, 'shuibian@xmu.edu.my', '2004-05-14','1 Jalan kk8', 'Petaling Jaya',47300,'770106-05-0223', 'Undergraduate', 'AIT', '2024-09-01', 'Pending'),
+('CYS2409038', 'Bang', 'Xuan Ling',195547832, 'laiyixia@xmu.edu.my', '2004-07-24','31 Jalan emas', 'Petaling Jaya',47300,'880515-08-0552', 'Undergraduate', 'CYS', '2023-01-01', 'Pending');
+
+
+insert into lecturer
+(StaffID,Qualification,TeachingHours)
+values
+('S0002', 'PhD in Computer Science', 25),
+('S0004', 'MSc in Mathematics', 15),
+('S0010', 'MA in English Literature', 18),
+('S0014', 'PhD in Physics', 22),
+('S0015', 'MEd in Educational Leadership', 12),
+('S0024', 'BSc in Chemistry', 10);
+
+-- To Create after update Teaching Hours trigger in Lecturer
+update staff
+inner join lecturer as L on L.StaffID=staff.StaffID
+set staff.Salary=staff.Salary+(L.TeachingHours*10)
+where L.staffID=staff.StaffID;
+
+create trigger after_update_techhours
+after update on Lecturer
+for each row
+update staff
+set Salary=Salary+((NEW.TeachingHours-OLD.TeachingHours)*10)
+where StaffID=NEW.StaffID;
+
+update Lecturer
+set TeachingHours=20
+where StaffID='S0024';
+
+insert into HallManager
+values
+('S0003',1),
+('S0005',1),
+('S0019',1),
+('S0021',1),
+('S0023',1);
+
+-- To Create after update Shift time trigger in Hall manager
+update staff
+inner join hallmanager as h on h.StaffID=staff.StaffID
+set staff.Salary=staff.Salary+(h.Shift_time*6)
+where h.staffID=staff.StaffID;
+
+create trigger after_update_hshifttime
+after update on hallmanager
+for each row
+update staff
+set Salary=Salary+((NEW.Shift_time-OLD.Shift_time)*6)
+where StaffID=NEW.StaffID;
+
+update hallmanager
+set Shift_time=20
+where StaffID='S0003';
+
+insert into cleaningstaff
+values
+('S0007',1,'Collect Garbage'),
+('S0009',1,'Clean the room'),
+('S0012',1,'Dust the Hall and aisle'),
+('S0013',1,'Collect Garbage'),
+('S0017',1,'Dust the Hall and aisle'),
+('S0026',1,'Dust the Hall and aisle'),
+('S0027',1,'Dust the Hall and aisle'),
+('S0028',1,'Dust the Hall and aisle'),
+('S0029',1,'Collect Garbage'),
+('S0030',1,'Collect Garbage'),
+('S0031',1,'Collect Garbage');
+
+-- To Create after update Shift time trigger in Cleaning Staff
+update staff
+inner join cleaningstaff as c on c.StaffID=staff.StaffID
+set staff.Salary=staff.Salary+(c.Shift_time*5)
+where c.staffID=staff.StaffID;
+
+create trigger after_update_cshifttime
+after update on cleaningstaff
+for each row
+update staff
+set Salary=Salary+((NEW.Shift_time-OLD.Shift_time)*5)
+where StaffID=NEW.StaffID;
+
+update cleaningstaff
+set Shift_time=20
+where StaffID='S0007';
+
+
+insert into affiliation
+values
+('S0002','DMT','Associate Professor'),
+('S0002','DSC','Instructor'),
+('S0002','SWE','Professor'),
+('S0004','DSC', 'Instructor'),
+('S0004','MAT','Professor'),
+('S0010','ENG','Professor'),
+('S0010','IBU','Assistant Professor'),
+('S0014', 'CST','Instructor'),
+('S0014', 'EEE','Assistant Professor'),
+('S0014', 'MBT','Instructor'),
+('S0014', 'PHY','Professor'),
+('S0015','IBU','Professor'),
+('S0015','ENG','Instructor'),
+('S0015','COM','Associate Professor'),
+('S0024','EEE','Instructor'),
+('S0024','EGE','Professor'),
+('S0024','MEC','Instructor');
+
+insert into Supervisor
+values
+('S0004','Science','Intermediate'),
+('S0005','Information Technology','Expert'),
+('S0022','Arts &Social Sciences','Intermediate');
+
+insert into Librarian
+values
+('S0001','2A'),
+('S0006','2B'),
+('S0016','1A'),
+('S0018','1B'),
+('S0020','3');
+
+insert into maintenancestaff
+values
+('S0008','Plumbing'),
+('S0009','Electrical'),
+('S0011','Carpentry'),
+('S0025','HVAC');
+
+-- Create Trigger that may change the shifttime based on the time record in manage
+create trigger after_update_enddate_clean
+after update on manage
+for each row 
+update cleaningstaff
+set Shift_time= ((DATEDIFF(NEW.Work_enddate, NEW.Work_startdate))*(TIMESTAMPDIFF(HOUR, NEW.Work_starttime, NEW.Work_endtime)))
+where NEW.StaffID=StaffID;
+
+create trigger after_update_enddate_hall
+after update on manage
+for each row 
+update hallmanager
+set Shift_time= ((DATEDIFF(NEW.Work_enddate, NEW.Work_startdate))*(TIMESTAMPDIFF(HOUR, NEW.Work_starttime, NEW.Work_endtime)))
+where NEW.StaffID=StaffID;
+
+insert into manage
+(StaffID,HallNo,Work_startdate,Work_starttime,Work_endtime)
+values
+('S0003','D2','2024-7-1','08:00','19:00'),
+('S0005','D1','2024-7-1','08:00','17:00'),
+('S0007','D1','2024-7-1','08:00','12:00'),
+('S0013','D2','2024-7-1','08:00','12:00'),
+('S0029','D3','2024-7-1','08:00','12:00'),
+('S0030','D4','2024-7-1','08:00','12:00'),
+('S0031','D5','2024-7-1','08:00','12:00'),
+('S0012','D1','2024-7-1','08:00','18:00'),
+('S0026','D2','2024-7-1','08:00','18:00'),
+('S0027','D3','2024-7-1','08:00','18:00'),
+('S0017','D4','2024-7-1','08:00','18:00'),
+('S0028','D5','2024-7-1','08:00','18:00'),
+('S0019','D3','2024-7-1','08:00','19:00'),
+('S0021','D4','2024-7-1','08:00','19:00'),
+('S0023','D5','2024-7-1','08:00','19:00');
+
+-- Test trigger
+update manage
+set Work_enddate=curdate()
+where staffid='S0003' or staffid='S0007';
+
+-- Create trigger that calculate total payment
+create trigger before_update_utility_addservice
+before update on feemanagement
+for each row
+set New.TotalPayment=(select RentalFee_mo from lease where RentNo=NEW.RentNo)+NEW.Utility+NEW.AdditionalService;
+
+insert into feemanagement
+(InvoiceNo,RentNo,StudentID,Paiddate,Utility,AdditionalService,TotalPayment,PaymentMethod)
+values
+('FEE001','R001','DSC2309001','2024-07-01',13.8,0,313.8,'Online transfer'),
+('FEE003','R003','DSC2304003','2024-07-01',14.1,0,314.1,'Online transfer'),
+('FEE004','R004','DSC2309004','2024-07-03',10,0,310,'Online transfer'),
+('FEE005','R012','TCM2109107','2024-07-01',8.8,0,308.8,'Online transfer'),
+('FEE006','R018','TCM2202126','2024-07-01',9.9,0,309.9,'Online transfer'),
+('FEE007','R011','DSC2204012','2024-07-01',10,0,310,'Online transfer'),
+('FEE008','R005','DMT2209071','2024-07-01',12,0,312,'Credit/Debit Card'),
+('FEE009','R006','AIT2309210','2024-07-03',11.2,0,311.2,'Online transfer'),
+('FEE012','R008','EGE2402001','2024-07-03',15,0,315,'Online transfer'),
+('FEE013','R010','CYS2202018','2024-07-01',8,0,308,'Online transfer'),
+('FEE014','R017','DSC2304025','2024-07-01',14.5,0,314.5,'Online transfer'),
+('FEE016','R016','SWE2104022','2024-07-04',12.6,0,312.6,'Online transfer'),
+('FEE017','R014','FIN2304012','2024-07-04',10,0,310,'Online transfer'),
+('FEE018','R015','AIT2309098','2024-07-01',12.9,0,312.9,'Cash');
+
+-- Create trigger that will update feemanagement based on data in maintenance 
+create trigger after_update_fee
+after update on maintenance
+for each row 
+update feemanagement
+set AdditionalService=AdditionalService+NEW.fee
+where RentNo=(select RentNo from lease where PlaceID=NEW.PlaceID) and Paiddate is NULL;
+
+create trigger after_update_fee2
+after update on maintenance
+for each row 
+update feemanagement
+set ReceiptNo=NEW.ReceiptNo
+where RentNo=(select RentNo from lease where PlaceID=NEW.PlaceID) and Paiddate is NULL;
+
+insert into maintenance 
+(ReceiptNo,PlaceID,Category,AssetIndex,DamageDate,ServiceDate,Status,StaffID)
+values
+('M0001','D2A001','General Electrical',10,'2022-12-01','2022-12-02','done','S0009'),
+('M0002','D1A002','Furniture',2,'2023-01-04','2023-01-07','done','S0011'),
+('M0003','D1B004','Plumbing',11,'2023-01-12','2023-01-15','done','S0008'),
+('M0004','D1A003','General Electrical',4,'2023-05-05','2023-05-06','cancel','S0009'),
+('M0005','D4B004','General Electrical',4,'2023-05-29','2023-05-30','done','S0009'),
+('M0006','D1A002','Air-Cond',6,'2023-06-09','2023-06-11','done','S0025'),
+('M0007','D1A001','Furniture',9,'2023-07-17','2023-07-18','done','S0011'),
+('M0008','D1A003','Air-Cond',6,'2023-07-21','2023-07-22','done','S0025'),
+('M0009','D1A004','Furniture',3,'2023-08-01','2023-08-11','done','S0011'),
+('M0010','D1A002','General Electrical',12,'2023-08-29','2023-09-01','cancel','S0009'),
+('M0011','D1A001','Air-Cond',8,'2023-09-08','2023-09-10','done','S0025'),
+('M0012','D5A004','Furniture',16,'2023-10-02','2023-10-03','done','S0011'),
+('M0013','D1A003','General Electrical',4,'2023-11-22','2023-11-24','done','S0009'),
+('M0014','D1A001','Others',5,'2024-04-09','2024-04-10','done','S0011'),
+('M0015','D2A001','General Electrical',10,'2024-05-29','2024-05-30','cancel','S0009'),
+('M0016','D1A002','General Electrical',12,'2024-06-02','2024-06-04','done','S0009'),
+('M0017','D3B002','Others',19,'2024-06-08','2024-06-10','done','S0008'),
+('M0018','D5A001','Others',5,'2024-06-22','2024-06-24','done','S0011'),
+('M0019','D3A001','General Electrical',4,'2024-06-24','2024-06-25','done','S0009');
+
+
+
+insert into feemanagement
+(InvoiceNo,RentNo,StudentID,Paiddate,Utility,AdditionalService,ReceiptNo,TotalPayment,PaymentMethod)
+values
+('FEE002','R002','DSC2104002','2024-07-02',15.5,30,'M0016',345.5,'Credit/Debit Card'),
+('FEE010','R009','SWE2309002','2024-07-01',12.1,30,'M0019',342.1,'Online transfer'),
+('FEE011','R007','SWE2304032','2024-07-01',13,200,'M0017',513,'Cash'),
+('FEE015','R013','PHY2104021','2024-07-01',15.2,40,'M0018',355.2,'Online transfer');
+
+-- Test trigger
+update maintenance set Fee=6 where ReceiptNo='M0001';
+update maintenance set Fee=10 where ReceiptNo='M0003';
+update maintenance set Fee=40 where ReceiptNo='M0014';
+update maintenance set Fee=30 where ReceiptNo='M0016';
+update maintenance set Fee=200 where ReceiptNo='M0017';
+update maintenance set Fee=40 where ReceiptNo='M0018';
+update maintenance set Fee=30 where ReceiptNo='M0019';
+
+-- Create a trigger that will Set a default value for totalPayment(Rental Fee)
+create trigger before_insert_RentNo
+before insert on feemanagement
+for each row
+set New.TotalPayment=(select RentalFee_mo from lease where RentNo=NEW.RentNo);
+
+insert into feemanagement
+(InvoiceNo,RentNo,StudentID,Utility,AdditionalService,PaymentMethod)
+values
+('FEE019','R001','DSC2309001',0,0,'Online transfer'),
+('FEE020','R002','DSC2104002',0,0,'Credit/Debit Card'),
+('FEE021','R003','DSC2304003',0,0,'Online transfer'),
+('FEE022','R004','DSC2309004',0,0,'Online transfer'),
+('FEE023','R012','TCM2109107',0,0,'Online transfer'),
+('FEE024','R018','TCM2202126',0,0,'Online transfer'),
+('FEE025','R011','DSC2204012',0,0,'Online transfer'),
+('FEE026','R005','DMT2209071',0,0,'Credit/Debit Card'),
+('FEE027','R006','AIT2309210',0,0,'Online transfer'),
+('FEE028','R009','SWE2309002',0,0,'Online transfer'),
+('FEE029','R007','SWE2304032',0,0,'Cash'),
+('FEE030','R008','EGE2402001',0,0,'Online transfer'),
+('FEE031','R017','DSC2304025',0,0,'Online transfer'),
+('FEE032','R013','PHY2104021',0,0,'Online transfer'),
+('FEE033','R016','SWE2104022',0,0,'Online transfer'),
+('FEE034','R014','FIN2304012',0,0,'Online transfer'),
+('FEE035','R015','AIT2309098',0,0,'Cash');
+
+insert into maintenance 
+(ReceiptNo,PlaceID,Category,AssetIndex,DamageDate,ServiceDate,Status,StaffID)
+values
+('M0020','D4B004','General Electrical',10,'2024-07-01','2024-07-02','done','S0009'),
+('M0021','D1A003','Others',14,'2024-07-03','2024-07-04','done','S0011');
+
+insert into maintenance 
+(ReceiptNo,PlaceID,Category,AssetIndex,DamageDate,Status)
+values
+('M0022','D5B005','General Electrical',4,'2024-07-08','pending'),
+('M0023','D1A004','Air-Cond',6,'2024-07-09','pending');
+
+update maintenance set Fee=40 where ReceiptNo='M0021';
+
+create table fee_archives(
+	ID INT PRIMARY KEY auto_increment,
+	invoice varchar(20),
+	StudentID varchar(20),
+	ReceiptNo varchar(20),
+	TotalPayment decimal(10,2),
+	deleted_time timestamp default now()
+);
+
+-- Create a trigger to save the deleted fee record
+create trigger before_dlt_fee
+before delete on feemanagement
+for each row
+insert into fee_archives(invoice,StudentID,ReceiptNo,TotalPayment)
+values(old.InvoiceNo,old.StudentID,old.ReceiptNo,old.TotalPayment);
+
+-- Create a trigger to Delete the manage record will clear the shift_time data
+create trigger after_dlt_manage1
+after delete on manage
+for each row
+update cleaningstaff
+set Shift_time= '0'
+where OLD.StaffID=StaffID;
+
+create trigger after_dlt_manage2
+after delete on manage
+for each row
+update hallmanager
+set Shift_time= '0'
+where OLD.StaffID=StaffID;
+
+
+-- Task2
+-- QUERY
+-- A1)
+select s.StaffID, concat(s.firstname,' ',s.lastname) as 'Full Name',
+s.phoneNo as 'PhoneNo(60+)',s.email,s.workingexp_years, 
+count(p.Position) as 'Number of Position',
+MIN(position) as 'Position1',     
+CASE 
+	WHEN COUNT(p.Position) > 1 THEN MAX(p.Position) ELSE 'N/A' 
+END AS 'Position2' 
+from staff as s inner join position as p on s.StaffID=p.StaffID
+where p.Position in ('Hallmanager', 'CleaningStaff','MaintenanceStaff','Supervisor')
+group by s.StaffID
+having Min(Position) <>MAX(Position) OR COUNT(p.Position) = 1;
+
+-- A2:
+select s.StaffID,concat(s.firstname,' ',s.lastname) as 'Full Name',
+ p.Position, s.WorkingExp_Years,c.Shift_time as 'Previous shifttime(H)',
+s.Salary as 'Previous Salary (RM)',
+((DATEDIFF(CURDATE(), m.Work_startdate))*(TIMESTAMPDIFF(HOUR, m.Work_starttime, m.Work_endtime))) as CleaningShifttime,
+(s.Salary+((((DATEDIFF(CURDATE(), m.Work_startdate))*(TIMESTAMPDIFF(HOUR, m.Work_starttime, m.Work_endtime)))
+-c.Shift_time)*5)) as 'Current Salary (RM)'
+from staff as s
+inner join position as p on p.StaffID = s.StaffID
+Left join cleaningstaff as c on c.StaffID = s.StaffID
+inner join manage as m on m.StaffID=c.StaffID
+where p.Position='cleaningstaff'
+order by CleaningShifttime ASC;
+
+-- A3) 
+select s.StaffID,concat(s.firstname,' ',s.lastname) as 'Full Name',
+s.phoneNo as 'PhoneNo(60+)',ms.Specialty,m.Status,
+count(m.ReceiptNo) as 'number of maintenance'
+from Staff as s inner join maintenancestaff as ms
+on ms.StaffID=s.StaffID
+inner join maintenance as m on m.StaffID=s.StaffID
+group by m.Status,s.StaffID;
+
+-- A4)
+select s.studentID,
+concat (s.FirstName, ' ', s.LastName) as 'Full Name',
+s.RentNo,s.PlaceID,s.PhoneNo,r.CheckinDate,m.Category,m.AssetIndex,
+a.AssetName,a.AssetPrice,m.DamageDate,m.Status,
+coalesce(m.Fee,'FOC') as 'Fee charge (RM)'
+from student as s 
+inner join room as r on r.PlaceID=s.PlaceID
+inner join maintenance as m on m.PlaceID=r.PlaceID
+inner join asset as a on a.AssetIndex=m.AssetIndex
+where m.DamageDate>r.CheckinDate
+order by m.DamageDate,r.PlaceID;
+
+-- A5)
+SELECT s.StudentID, concat_ws(' ', s.FirstName, s.LastName) AS FullName, 
+	   s.PhoneNo, s.Email, r.PlaceID, r.HallNo
+FROM Student s
+LEFT JOIN Room r ON s.PlaceID = r.PlaceID
+WHERE s.placeID IS NOT NULL
+ORDER BY hallNo;
+
+-- A6)
+SELECT m.PlaceID, m.ReceiptNo, m.Category, m.DamageDate,
+	   m.ServiceDate, m.Status, COALESCE(m.fee,0) AS Fee
+FROM maintenance AS m
+WHERE m.PlaceID LIKE 'D1%' AND m.ServiceDate IS NOT NULL;
+
+-- A7)
+select s.StudentID, concat_ws(' ',s.FirstName, s.LastName) as FullName,
+		s.Email, s.PhoneNo, c.CourseName, f.InvoiceNo, f.Utility, 
+        f.AdditionalService, coalesce(l.rentalfee_mo, 0) as RentalFee, f.TotalPayment, 
+        coalesce(f.PaidDate, 'Pending') as PaidDate
+from student as s
+inner join course as c on s.courseno = c.courseno
+left join FeeManagement as f on s.studentid = f.studentid
+left join lease as l on s.rentno = l.rentno
+where invoiceno is not null and paiddate is null
+order by s.firstname;
+
+-- A8)
+select
+    s.StudentID, 
+    concat_ws(' ', s.FirstName, s.LastName) as FullName,
+    s.Email, s.PhoneNo, sum(l.RentalFee_mo) as TotalRentalFees,
+    sum(f.Utility) as TotalUtilityFees,
+    coalesce(sum(m.Fee), 0) as TotalMaintenanceFees,
+    coalesce(sum(l.RentalFee_mo), 0) + coalesce(sum(f.Utility), 0) +
+    coalesce(sum(f.AdditionalService), 0) as TotalAmountPaid
+from Student as s
+join Lease as l on s.RentNo = l.RentNo
+left join FeeManagement as f on s.StudentID = f.StudentID
+left join Maintenance as m on f.ReceiptNo = m.ReceiptNo
+group by s.StudentID, s.FirstName, s.LastName, s.Email
+order by TotalAmountPaid desc;
+
+-- A9)
+SELECT 
+AssetName,
+AssetPrice,
+1 AS Quantity,
+SUM(CAST(AssetPrice AS DECIMAL(10, 2))) OVER () AS TotalAssetCost
+FROM Asset
+ORDER BY AssetName;
+
+
+-- A10) 
+SELECT 
+Student.StudentID, 
+CONCAT(Student.FirstName, ' ', Student.LastName) AS 'Student Full Name',
+Student.PhoneNo AS 'Student PhoneNo',
+Student.Email AS 'Student Email',
+Student.Category,
+CONCAT(EmergencyContact.FirstName, ' ', EmergencyContact.LastName) AS ' Guardian Full Name',
+EmergencyContact.PhoneNo AS 'Guardian PhoneNo', 
+EmergencyContact.Email AS 'Guardian Email'
+FROM Student 
+INNER JOIN EmergencyContact ON Student.NextofKin_IC = EmergencyContact.NextofKin_IC
+ORDER BY StudentID;
+
+
+-- A11)
+SELECT 
+Student.StudentID, 
+CONCAT(Student.FirstName, ' ', Student.LastName) AS 'Student Full Name',
+Student.PhoneNo AS 'Student PhoneNo',
+Student.Email AS 'Student Email',
+Student.Category,
+Room.HallNo,
+Room.PlaceID,
+CONCAT(EmergencyContact.FirstName, ' ', EmergencyContact.LastName) AS 'Guardian Full Name',
+EmergencyContact.PhoneNo AS 'Guardian PhoneNo', 
+EmergencyContact.Email AS 'Guardian Email'
+FROM Student 
+INNER JOIN EmergencyContact ON Student.NextofKin_IC = EmergencyContact.NextofKin_IC
+INNER JOIN Room ON Student.PlaceID = Room.PlaceID
+WHERE Student.PlaceID IS NOT NULL
+ORDER BY Student.StudentID;
+
+
+-- A12)
+SELECT 
+Lease.RentNo, 
+Student.StudentID, 
+CONCAT(Student.FirstName, ' ', Student.LastName) AS 'Student Full Name',
+Student.PhoneNo AS 'Student PhoneNo',
+Student.Email AS 'Student Email',
+Student.Category,
+Hall.HallNo,
+Room.PlaceID,
+Lease.StartDate AS 'Check In Date', 
+Lease.EstimatedEndDate
+FROM Lease 
+INNER JOIN Student ON Lease.RentNo = Student.RentNo
+INNER JOIN Room ON Lease.PlaceID = Room.PlaceID
+INNER JOIN Hall ON Room.HallNo = Hall.HallNo
+WHERE Lease.Enddate IS NULL OR Lease.Enddate > CURDATE()
+ORDER BY PlaceID;
+
+
+-- A13) 
+select s.StudentID, s.PhoneNo, s.Email, 
+concat (s.Firstname, ' ', s.Lastname) as 'Full Name',
+l.RentNo, l.PlaceID, l.Startdate, l.EstimatedEndDate, l.RentalFee_mo, 
+l.Deposit, l.Enddate
+from Student as s inner join Lease as l
+on s.RentNo = l.RentNo
+WHERE l.PlaceID LIKE 'D1%';
+
+
+-- A14) 
+select StudentID, PhoneNo, Email, status,
+concat (Firstname, ' ', Lastname) as 'Full Name'
+from student 
+where status = 'Pending'
+order by studentID;
+
+
+-- A15) 
+SELECT s.StudentID, s.PhoneNo, s.Email, 
+concat (s.Firstname, ' ', s.Lastname) as 'Full Name',
+l.RentNo, l.PlaceID, l.StartDate, l.EstimatedEndDate, l.RentalFee_mo, l.Deposit
+FROM student as s
+JOIN lease as l 
+ON s.RentNo = l.RentNo
+WHERE YEAR(l.EstimatedEndDate) = 2024
+order by StudentID;
+
+
+-- A16)
+select r.PlaceID
+as 'Empty room in 2025-02'
+from room as r
+left join lease as l
+on r.PlaceID=l.PlaceID and l.EstimatedEndDate >= '2025-02-01'
+where l.PlaceID is NULL or l.EstimatedEndDate<'2025-02-01';
+
+-- A17)
+SELECT NextofKin_IC,
+  CONCAT(FirstName, ' ', LastName) AS FullName,
+  Relationship, PhoneNo, Email, Street, City, Postcode
+FROM EmergencyContact
+WHERE City = 'Kuala Lumpur';
+
+-- A18)
+SELECT Room.PlaceID, Room.HallNo, Student.StudentID,
+  CONCAT(Student.FirstName, ' ', Student.LastName) AS StudentName,
+  Maintenance.ReceiptNo, Maintenance.Category, Maintenance.DamageDate, Maintenance.Status, Maintenance.Fee
+FROM Room
+LEFT JOIN Maintenance ON Room.PlaceID = Maintenance.PlaceID
+LEFT JOIN Student ON Room.PlaceID = Student.PlaceID
+WHERE Maintenance.Status = 'Pending'
+AND Room.HallNo IN ('D1', 'D2', 'D3', 'D4', 'D5');
+
+-- A19)
+SELECT Hall.HallNo, Staff.StaffID,
+CONCAT(Staff.FirstName, ' ', Staff.LastName) AS FullName,
+CleaningStaff.Task, Staff.Email, Staff.PhoneNo, CleaningStaff.Shift_time
+FROM Staff
+JOIN CleaningStaff ON Staff.StaffID = CleaningStaff.StaffID
+JOIN Manage ON Staff.StaffID = Manage.StaffID
+JOIN Hall ON Manage.HallNo = Hall.HallNo
+JOIN Position ON Staff.StaffID = Position.StaffID
+WHERE Hall.HallNo IN ('D1', 'D2', 'D3', 'D4', 'D5')
+AND Position.Position = 'CleaningStaff'
+ORDER BY Hall.HallNo, Staff.StaffID;
+
+-- A20)
+SELECT Room.HallNo, Room.PlaceID, Student.StudentID,
+  CONCAT(Student.FirstName, ' ', Student.LastName) AS StudentName,
+  Lease.RentalFee_mo, Lease.Deposit, FeeManagement.Utility, FeeManagement.AdditionalService, FeeManagement.TotalPayment
+FROM Student
+JOIN Room ON Student.PlaceID = Room.PlaceID
+JOIN Lease ON Student.RentNo = Lease.RentNo
+LEFT JOIN FeeManagement ON Student.StudentID = FeeManagement.StudentID
+WHERE Room.HallNo = 'D5';
